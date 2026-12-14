@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="sq" data-lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faqja e ZAZVRAK</title>
+<meta name="claude:search" content="A one-page shop website for ZAZVRAK with a friendly white 3D robot in the middle. The robot follows the mouse with its head and eyes, blinks, looks around when idle, falls asleep when the mouse leaves, and jumps to toss a black parcel with an orange ribbon when clicked. Black, white and orange, in Albanian and Macedonian, with a price list, three ordering steps and an order button that opens Instagram messages. Like an interactive mascot landing page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--k:#0d0d0d;--w:#fff;--o:#ff7a00;--g:#bdbdbd}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--k);color:var(--w);font:16px/1.55 Rubik,system-ui,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+html[data-lang=sq] [lang=mk],html[data-lang=mk] [lang=sq]{display:none}
+a{color:inherit}
+a:focus-visible,button:focus-visible,canvas:focus-visible{outline:3px solid var(--o);outline-offset:3px}
+
+.nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px 24px;padding:10px max(5vw,16px);background:var(--k);border-bottom:1px solid #262626}
+.logo{margin-inline-end:auto;font-weight:800;font-size:24px;line-height:1;text-decoration:none;padding:10px 0}
+.nav nav{display:flex;gap:20px}
+.nav nav a{text-decoration:none;font-weight:500;padding:12px 0}
+.nav nav a:hover{color:var(--o)}
+.lang{display:flex;border:2px solid var(--w);border-radius:999px;overflow:hidden}
+.lang button{font:inherit;font-weight:700;font-size:15px;background:none;color:var(--w);border:0;min-width:48px;min-height:40px;padding:0 12px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--w);color:var(--k)}
+.lang button:focus-visible{outline-offset:-6px}
+@media (max-width:640px){.nav nav{display:none}}
+
+.hero{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:clamp(580px,88vh,880px);height:clamp(580px,calc(100svh - 64px),880px);padding:clamp(24px,4vw,44px) max(5vw,16px) clamp(24px,3vw,36px);background:radial-gradient(ellipse 60% 55% at 50% 58%,#2b2b2b,#0d0d0d);text-align:center;overflow:hidden}
+.hero h1{margin:0 auto;max-width:20ch;font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1.05}
+.stage{position:relative;min-height:0}
+.stage canvas{display:block;width:100%;height:100%;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent;border-radius:24px}
+.stage canvas:focus-visible{outline-offset:-3px}
+.bubble{position:absolute;left:0;top:0;z-index:2;background:var(--w);color:var(--k);font-weight:700;font-size:16px;line-height:1.25;padding:10px 16px;border-radius:18px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+.bubble.on{opacity:1}
+.bubble::after{content:"";position:absolute;left:14px;bottom:-9px;border-style:solid;border-width:10px 10px 0 0;border-color:var(--w) transparent transparent transparent}
+.fallback{display:none;position:absolute;inset:0;margin:0;padding:16px;place-content:center;color:var(--g)}
+.stage.off .fallback{display:grid}
+.stage.off canvas{display:none}
+.under{display:flex;flex-direction:column;align-items:center;gap:12px}
+.hint{margin:0;color:var(--g);font-size:15px}
+.touch{display:none}
+@media (hover:none){.mouse{display:none}.touch{display:inline}}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 30px;border-radius:999px;background:var(--o);color:var(--k);font-weight:800;font-size:18px;text-decoration:none}
+.cta:hover{background:#ff8f2e}
+.cta:focus-visible{outline-color:var(--w)}
+
+.band{padding:clamp(44px,7vw,88px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h2{margin:0 0 28px;font-weight:800;font-size:clamp(32px,4.4vw,48px);line-height:1.05}
+.products{background:var(--w);color:var(--k)}
+.products a:focus-visible{outline-color:var(--k)}
+.list{list-style:none;margin:0;padding:0;border-top:3px solid var(--k)}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 24px;padding:24px 0;border-bottom:1px solid #d9d9d9}
+.list h3{margin:0;font-size:clamp(20px,2.6vw,28px);line-height:1.15;font-weight:700}
+.list p{margin:6px 0 0;color:#4d4d4d}
+.price{background:var(--k);color:var(--o);font-weight:800;font-size:clamp(20px,2.8vw,30px);line-height:1;padding:12px 20px;border-radius:999px;white-space:nowrap}
+.ship{margin:22px 0 0;font-size:18px;font-weight:700}
+.ship b{background:var(--o);padding:2px 10px;border-radius:8px}
+
+.order{background:var(--o);color:var(--k)}
+.order a{text-decoration-thickness:2px;text-underline-offset:4px}
+.order a:focus-visible{outline-color:var(--k)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.steps li{position:relative;padding-top:22px;border-top:3px solid var(--k);font-size:clamp(20px,2.4vw,26px);font-weight:700;line-height:1.25}
+.steps li:not(:last-child)::after{content:"";position:absolute;top:-10px;right:-2px;border-style:solid;border-width:8px 0 8px 12px;border-color:transparent transparent transparent var(--k)}
+@media (max-width:700px){.steps{grid-template-columns:minmax(0,1fr)}.steps li::after{display:none}}
+
+footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:32px max(5vw,16px);background:var(--k);color:var(--g)}
+footer .logo{color:var(--w);font-size:28px}
+footer a{padding:12px 0}
+@media (prefers-reduced-motion:reduce){.bubble{transition:none}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="#top">ZAZVRAK</a>
+  <nav aria-label="Menu">
+    <a href="#produktet"><span lang="sq">Produktet</span><span lang="mk">Производи</span></a>
+    <a href="#porosit"><span lang="sq">Si të porosisësh</span><span lang="mk">Како да нарачаш</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Gjuha / Јазик">
+    <button type="button" id="l-sq" data-l="sq" aria-pressed="true">SQ</button>
+    <button type="button" id="l-mk" data-l="mk" aria-pressed="false">МК</button>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="top">
+  <h1><span lang="sq">Porosit në DM, të vjen me postë.</span><span lang="mk">Нарачај преку DM, пратката стига по пошта.</span></h1>
+  <div class="stage" id="stage">
+    <canvas id="bot" tabindex="0" role="button" aria-label="Roboti i ZAZVRAK / Роботот на ZAZVRAK"></canvas>
+    <div class="bubble" id="bubble" aria-live="polite"></div>
+    <p class="fallback"><span lang="sq">Roboti nuk mund të shfaqet në këtë shfletues.</span><span lang="mk">Роботот не може да се прикаже во овој прелистувач.</span></p>
+  </div>
+  <div class="under">
+    <p class="hint"><span class="mouse"><span lang="sq">Lëviz miun dhe kliko robotin.</span><span lang="mk">Движи го глувчето и кликни на роботот.</span></span><span class="touch"><span lang="sq">Rrëshqit gishtin ose prek robotin.</span><span lang="mk">Повлечи со прст или допри го роботот.</span></span></p>
+    <a class="cta" href="https://ig.me/m/zazvrak"><span lang="sq">Porosit tani në Instagram</span><span lang="mk">Нарачај веднаш на Instagram</span></a>
+  </div>
+</section>
+
+<section class="products band" id="produktet">
+  <div class="in">
+    <h2><span lang="sq">Produktet</span><span lang="mk">Производи</span></h2>
+    <ul class="list">
+      <li>
+        <div><h3><span lang="sq">Fen flokësh profesional</span><span lang="mk">Професионален фен за коса</span></h3>
+        <p><span lang="sq">Than flokët shpejt.</span><span lang="mk">Брзо ја суши косата.</span></p></div>
+        <span class="price"><span lang="sq">999 den</span><span lang="mk">999 ден</span></span>
+      </li>
+      <li>
+        <div><h3><span lang="sq">Pasqyrë e gjatë me kornizë ari</span><span lang="mk">Високо огледало со златна рамка</span></h3>
+        <p>47 × 157 cm</p></div>
+        <span class="price"><span lang="sq">1000 den</span><span lang="mk">1000 ден</span></span>
+      </li>
+      <li>
+        <div><h3><span lang="sq">Furçë elektrike 2 në 1</span><span lang="mk">Електрична четка 2 во 1</span></h3>
+        <p><span lang="sq">Than dhe modelon flokët.</span><span lang="mk">Ја суши и обликува косата.</span></p></div>
+        <span class="price"><span lang="sq">399 den</span><span lang="mk">399 ден</span></span>
+      </li>
+    </ul>
+    <p class="ship"><span lang="sq">Posta: <b>150 den</b></span><span lang="mk">Пошта: <b>150 ден</b></span></p>
+  </div>
+</section>
+
+<section class="order band" id="porosit">
+  <div class="in">
+    <h2><span lang="sq">Si të porosisësh</span><span lang="mk">Како да нарачаш</span></h2>
+    <ol class="steps">
+      <li><a href="https://ig.me/m/zazvrak"><span lang="sq">Na shkruaj në DM në Instagram, @zazvrak.</span><span lang="mk">Пиши ни во DM на Instagram, @zazvrak.</span></a></li>
+      <li><span lang="sq">Na trego çfarë do dhe ku ta dërgojmë.</span><span lang="mk">Кажи ни што сакаш и каде да го испратиме.</span></li>
+      <li><span lang="sq">Pakoja të vjen me postë, 150 den.</span><span lang="mk">Пратката ти стига по пошта, 150 ден.</span></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer>
+  <a class="logo" href="#top">ZAZVRAK</a>
+  <a href="https://www.instagram.com/zazvrak/">Instagram @zazvrak</a>
+  <span>© 2026</span>
+  <a href="#top"><span lang="sq">Kthehu lart</span><span lang="mk">Назад на врвот</span></a>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const root=document.documentElement;
+const cv=document.getElementById('bot');
+const stage=document.getElementById('stage');
+const bubble=document.getElementById('bubble');
+const langBtns=[...document.querySelectorAll('.lang button')];
+const lines={
+  hi:{sq:'Përshëndetje!',mk:'Здраво!'},
+  box:{sq:'Ja pakoja jote!',mk:'Еве ја твојата пратка!'},
+  woke:{sq:'Më zgjove!',mk:'Ме разбуди!'}
+};
+let lang='sq',sayKey=null;
+const setLang=l=>{
+  lang=l;root.dataset.lang=l;root.lang=l;
+  for(const b of langBtns)b.setAttribute('aria-pressed',String(b.dataset.l===l));
+  if(sayKey)bubble.textContent=lines[sayKey][l];
+  try{localStorage.setItem('zazvrak-lang',l)}catch(e){}
+};
+for(const b of langBtns)b.addEventListener('click',()=>setLang(b.dataset.l));
+try{const s=localStorage.getItem('zazvrak-lang');if(s==='sq'||s==='mk')setLang(s)}catch(e){}
+
+const start=()=>{
+  const T=THREE;
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const amp=calm?0:1;
+  const now=()=>performance.now()/1000;
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const damp=(k,dt)=>1-Math.exp(-k*dt);
+  const easeBack=u=>1+2.70158*(u-1)**3+1.70158*(u-1)**2;
+
+  const renderer=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.setClearColor(0x000000,0);
+  const scene=new T.Scene();
+  const cam=new T.PerspectiveCamera(32,1,.1,100);
+  const focus=new T.Vector3(0,1.9,0);
+  const camDir=new T.Vector3(0,.6,9.8).normalize();
+
+  const ORANGE=new T.Color(0xff7a00),DIM=new T.Color(0x4a2200),WHITE=new T.Color(0xffffff);
+  const mWhite=new T.MeshStandardMaterial({color:0xf5f5f5,roughness:.35});
+  const mBlack=new T.MeshStandardMaterial({color:0x111111,roughness:.55});
+  const mVisor=new T.MeshStandardMaterial({color:0x111111,roughness:.12,metalness:.35});
+  const mOrange=new T.MeshStandardMaterial({color:0xff7a00,roughness:.45});
+  const mEye=new T.MeshBasicMaterial({color:0xff7a00});
+  const mBulb=new T.MeshBasicMaterial({color:0xff7a00});
+  const mHeart=new T.MeshBasicMaterial({color:0xff7a00});
+
+  scene.add(new T.HemisphereLight(0xffffff,0x5a2a00,.8));
+  const key=new T.DirectionalLight(0xffffff,.9);key.position.set(3,6,5);scene.add(key);
+  const rim=new T.DirectionalLight(0xffffff,.6);rim.position.set(-4,3,-5);scene.add(rim);
+
+  const tex=draw=>{const c=document.createElement('canvas');c.width=c.height=128;draw(c.getContext('2d'));return new T.CanvasTexture(c)};
+  const radial=stops=>tex(g=>{const r=g.createRadialGradient(64,64,0,64,64,64);for(const[o,col]of stops)r.addColorStop(o,col);g.fillStyle=r;g.fillRect(0,0,128,128)});
+  const glowTex=radial([[0,'rgba(255,150,40,0.9)'],[.3,'rgba(255,122,0,0.35)'],[1,'rgba(255,122,0,0)']]);
+  const shadowTex=radial([[0,'rgba(0,0,0,0.55)'],[.55,'rgba(0,0,0,0.25)'],[1,'rgba(0,0,0,0)']]);
+  const glow=s=>{const sp=new T.Sprite(new T.SpriteMaterial({map:glowTex,blending:T.AdditiveBlending,depthWrite:false,transparent:true}));sp.scale.set(s,s,1);return sp};
+  const put=(parent,obj,x,y,z)=>{obj.position.set(x,y,z);parent.add(obj);return obj};
+
+  // a box with rounded edges: push each vertex out from an inner box by radius r
+  const rbox=(w,h,d,r,s)=>{
+    const g=new T.BoxGeometry(w,h,d,s,s,s),p=g.attributes.position,n=g.attributes.normal;
+    const hi=new T.Vector3(w/2-r,h/2-r,d/2-r),lo=hi.clone().negate(),v=new T.Vector3(),c=new T.Vector3();
+    for(let i=0;i<p.count;i++){
+      v.fromBufferAttribute(p,i);c.copy(v).clamp(lo,hi);v.sub(c).normalize();
+      n.setXYZ(i,v.x,v.y,v.z);v.multiplyScalar(r).add(c);p.setXYZ(i,v.x,v.y,v.z);
+    }
+    return g;
+  };
+  // a capsule that is a little narrower at the top
+  const capsule=(r,h,taper)=>{
+    const pts=[],N=18,y0=-h/2-r,y1=h/2+r;
+    for(let i=0;i<=N;i++){const a=-Math.PI/2+i/N*Math.PI/2;pts.push(new T.Vector2(r*Math.cos(a),-h/2+r*Math.sin(a)))}
+    for(let i=1;i<=N;i++){const a=i/N*Math.PI/2;pts.push(new T.Vector2(r*Math.cos(a),h/2+r*Math.sin(a)))}
+    for(const p of pts)p.x*=1-taper*(p.y-y0)/(y1-y0);
+    return new T.LatheGeometry(pts,48);
+  };
+
+  // stage
+  put(scene,new T.Mesh(new T.CylinderGeometry(1.6,1.72,.3,64),mOrange),0,-.15,0);
+  const edge=put(scene,new T.Mesh(new T.TorusGeometry(1.6,.025,8,96),mWhite),0,0,0);edge.rotation.x=Math.PI/2;
+  const shadow=put(scene,new T.Mesh(new T.PlaneGeometry(2.4,2.4),new T.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false})),0,.006,0);
+  shadow.rotation.x=-Math.PI/2;
+
+  // robot
+  const bot=put(scene,new T.Group(),0,.5,0);bot.rotation.order='YXZ';
+  put(bot,new T.Mesh(capsule(.62,.3,.16),mWhite),0,.77,0);
+  const badge=put(bot,new T.Mesh(new T.CylinderGeometry(.2,.2,.05,32),mBlack),0,.86,.55);badge.rotation.x=Math.PI/2;
+  const heart=put(bot,new T.Mesh(new T.SphereGeometry(.09,24,12),mHeart),0,.86,.578);
+  put(bot,new T.Mesh(new T.CylinderGeometry(.2,.26,.2,24),mBlack),0,1.58,0);
+  const headPivot=put(bot,new T.Group(),0,1.64,0);
+  const head=put(headPivot,new T.Group(),0,0,0);head.rotation.order='YXZ';
+  put(head,new T.Mesh(rbox(1.6,1.1,1.15,.32,14),mWhite),0,.55,0);
+  put(head,new T.Mesh(rbox(1.28,.68,.16,.07,10),mVisor),0,.55,.545);
+  for(const s of[-1,1]){const ear=put(head,new T.Mesh(new T.CylinderGeometry(.2,.2,.14,32),mOrange),s*.83,.55,0);ear.rotation.z=Math.PI/2}
+  const eyeGeo=new T.SphereGeometry(.12,24,16);
+  const eyes=[-1,1].map(s=>{
+    const g=put(head,new T.Group(),s*.27,.58,.63);
+    return{g,e:put(g,new T.Mesh(eyeGeo,mEye),0,0,0),gl:put(g,glow(.7),0,0,.03),bx:s*.27,by:.58};
+  });
+  const ant=put(head,new T.Group(),0,1.1,0);
+  put(ant,new T.Mesh(new T.CylinderGeometry(.08,.1,.06,20),mBlack),0,.02,0);
+  put(ant,new T.Mesh(new T.CylinderGeometry(.025,.025,.42,12),mBlack),0,.24,0);
+  const bulb=put(ant,new T.Mesh(new T.SphereGeometry(.11,24,16),mBulb),0,.5,0);
+  const bulbGlow=put(ant,glow(.8),0,.5,0);
+  put(head,new T.PointLight(0xff7a00,.7,2.6),0,.58,1.1);
+  const handGeo=new T.SphereGeometry(.22,32,16);
+  const hands=[-1,1].map(s=>({s,m:put(bot,new T.Mesh(handGeo,mWhite),s*1.02,.8,.1)}));
+
+  // parcel: black box, orange ribbon and bow
+  const gBox=new T.BoxGeometry(.62,.46,.5),gR1=new T.BoxGeometry(.11,.475,.515),gR2=new T.BoxGeometry(.635,.475,.11);
+  const gLoop=new T.TorusGeometry(.085,.03,10,24),gKnot=new T.SphereGeometry(.05,12,8);
+  const makeParcel=()=>{
+    const p=new T.Group();
+    p.add(new T.Mesh(gBox,mBlack),new T.Mesh(gR1,mOrange),new T.Mesh(gR2,mOrange));
+    for(const s of[-1,1]){const l=put(p,new T.Mesh(gLoop,mOrange),s*.085,.3,0);l.rotation.z=-s*.5}
+    put(p,new T.Mesh(gKnot,mOrange),0,.25,0);
+    return p;
+  };
+
+  const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,0,1),-2.8),ndc=new T.Vector2();
+  const hp=new T.Vector3(),bp=new T.Vector3(),hit=new T.Vector3();
+  const aim=new T.Vector3(0,2.4,2.8),aimSm=aim.clone(),wander=aim.clone();
+  const spr={z:0,vz:0,x:0,vx:0};
+  const flying=[],zs=[];
+  let rect=cv.getBoundingClientRect();
+  let px=null,py=null,pType='mouse',lastMove=now(),away=false,awayAt=0,mode='awake',sleepAmt=0;
+  let yaw=0,pitch=0,yawPrev=0,pitchPrev=0,eyeX=0,eyeY=0;
+  let nextBlink=now()+2,blinkAt=-9,nextWander=now()+1.5,nextZ=0,zTex=null;
+  let act=null,hop=null,wave=null,sayUntil=0;
+
+  const say=(k,secs)=>{sayKey=k;bubble.textContent=lines[k][lang];bubble.classList.add('on');sayUntil=now()+secs};
+  const wake=talk=>{mode='awake';lastMove=now();if(!calm)hop={t:0};if(talk)say('woke',1.6)};
+  const trigger=()=>{
+    if(act&&act.t<1.05)return;
+    const parcel=put(bot,makeParcel(),0,.85,1.05);parcel.scale.setScalar(.001);
+    act={t:0,parcel,dir:Math.random()<.5?-1:1,tossed:false,landed:false};
+    say('box',1.8);
+  };
+  const spawnZ=()=>{
+    if(!zTex)zTex=tex(g=>{g.fillStyle='#fff';g.font='800 100px Rubik, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('z',64,64)});
+    const s=new T.Sprite(new T.SpriteMaterial({map:zTex,transparent:true,depthWrite:false,opacity:0}));
+    headPivot.getWorldPosition(hp);s.position.set(hp.x+.55,hp.y+1.25,hp.z+.2);s.scale.set(.22,.22,1);
+    scene.add(s);zs.push({s,life:0});
+  };
+  const pointerAim=()=>{
+    if(!rect.width||!rect.height)return;
+    ndc.set((px-rect.left)/rect.width*2-1,-(py-rect.top)/rect.height*2+1);
+    ray.setFromCamera(ndc,cam);
+    if(ray.ray.intersectPlane(plane,hit))aim.set(clamp(hit.x,-8,8),clamp(hit.y,-3,8),hit.z);
+  };
+  const size=()=>{
+    const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
+    renderer.setSize(w,h,false);cam.aspect=w/h;
+    cam.position.copy(focus).addScaledVector(camDir,Math.max(9.8,7.15/cam.aspect));
+    cam.lookAt(focus);cam.updateProjectionMatrix();rect=cv.getBoundingClientRect();
+  };
+  const ro=new ResizeObserver(size);ro.observe(stage);size();
+
+  const onPointer=e=>{px=e.clientX;py=e.clientY;pType=e.pointerType||'mouse';lastMove=now();away=false;rect=cv.getBoundingClientRect()};
+  addEventListener('pointermove',e=>{onPointer(e);if(mode==='sleep')wake(true)},{passive:true});
+  addEventListener('pointerdown',e=>{onPointer(e);if(mode==='sleep')wake(false)},{passive:true});
+  addEventListener('scroll',()=>{rect=cv.getBoundingClientRect()},{passive:true});
+  document.addEventListener('mouseout',e=>{if(!e.relatedTarget&&pType==='mouse'){away=true;awayAt=now()}});
+  cv.addEventListener('click',trigger);
+  cv.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();lastMove=now();if(mode==='sleep')wake(false);trigger()}});
+
+  let last=now(),running=false,visible=true;
+  const loop=()=>{
+    if(!visible){running=false;return}
+    requestAnimationFrame(loop);
+    const t=now(),dt=Math.min(.05,t-last);last=t;
+
+    // fall asleep when the mouse leaves the page or nobody moves for a while
+    if(mode==='awake'&&!act&&((away&&t-awayAt>.6)||t-lastMove>25)){mode='sleep';nextZ=t+.8}
+    sleepAmt+=((mode==='sleep'?1:0)-sleepAmt)*damp(mode==='sleep'?2:8,dt);
+
+    // where to look: the pointer, or around the room when the pointer is still
+    if(mode==='sleep')aim.set(0,1.4,2.8);
+    else if(px!==null&&(calm||t-lastMove<3))pointerAim();
+    else if(!calm){
+      if(t>nextWander){wander.set((Math.random()*2-1)*3,1+Math.random()*2.6,2.8);nextWander=t+1.3+Math.random()*1.5}
+      aim.copy(wander);
+    }
+    aimSm.lerp(aim,damp(mode==='sleep'?1.5:t-lastMove<3?10:3,dt));
+
+    headPivot.getWorldPosition(hp);hp.y+=.55;
+    const dx=aimSm.x-hp.x,dy=aimSm.y-hp.y,dz=Math.max(.5,aimSm.z-hp.z),flat=Math.hypot(dx,dz);
+    const yawT=clamp(Math.atan2(dx,dz),-.85,.85),pitchT=clamp(-Math.atan2(dy,flat),-.45,.5);
+    yaw+=(yawT-yaw)*damp(7,dt);pitch+=(pitchT-pitch)*damp(7,dt);
+    const yawV=(yaw-yawPrev)/Math.max(dt,.001),pitchV=(pitch-pitchPrev)/Math.max(dt,.001);
+    yawPrev=yaw;pitchPrev=pitch;
+    eyeX+=(clamp((yawT-yaw)*.35+yawT*.06,-.085,.085)-eyeX)*damp(14,dt);
+    eyeY+=(clamp(-(pitchT-pitch)*.35-pitchT*.06,-.06,.06)-eyeY)*damp(14,dt);
+
+    if(!calm&&mode==='awake'&&t>nextBlink){blinkAt=t;nextBlink=t+(Math.random()<.2?.28:2.2+Math.random()*3.3)}
+    const bu=(t-blinkAt)/.14,blink=bu>=0&&bu<=1?1-.9*Math.sin(Math.PI*bu):1;
+
+    // click: crouch, jump, hold the parcel, toss it
+    let J=0,sq=1,squint=1,flash=0;
+    if(act){
+      act.t+=dt;const a=act.t;
+      if(!calm){
+        if(a<.14){const u=a/.14;J=-.12*Math.sin(u*Math.PI/2);sq=1-.12*u}
+        else if(a<.8){const u=(a-.14)/.66;J=2.4*u*(1-u)-.12*(1-u)**2;sq=1+.07*Math.sin(Math.PI*u)}
+        else if(a<1){const u=(a-.8)/.2;J=-.09*Math.sin(Math.PI*u);sq=1-.1*Math.sin(Math.PI*u)}
+        if(a>=.8&&!act.landed){act.landed=true;spr.vx+=4}
+      }
+      if(a>.12&&a<1.1)squint=.5;
+      if(a<.6)flash=Math.floor(a/.1)%2===0?1:.15;
+      if(!act.tossed){
+        const u=clamp((a-.25)/.3,0,1);
+        act.parcel.scale.setScalar(Math.max(.001,u<1?easeBack(u):1));
+        act.parcel.rotation.y=Math.sin(a*3)*.15;
+      }
+      if(a>=1&&!act.tossed){
+        act.tossed=true;const p=act.parcel;scene.attach(p);
+        flying.push(calm?{p,life:0,shrink:true}:{p,life:0,v:new T.Vector3(act.dir*4.4,5.4,1.4),w:new T.Vector3(Math.random()*6-3,Math.random()*6-3,-act.dir*5)});
+      }
+      if(a>=1.6)act=null;
+    }
+    if(hop){hop.t+=dt;const u=hop.t/.35;if(u>=1)hop=null;else J+=.28*Math.sin(Math.PI*u)}
+    if(wave){wave.t+=dt;if(wave.t>1.4)wave=null}
+
+    bot.position.y=.5+Math.sin(t*1.7)*.06*amp*(1-.6*sleepAmt)-.08*sleepAmt+J;
+    const sx=1/Math.sqrt(sq);bot.scale.set(sx,sq,sx);
+    bot.rotation.set(pitch*.08,yaw*.3,-yaw*.07*amp);
+    head.rotation.set(pitch*.85+.32*sleepAmt,yaw*.7,sleepAmt*(.14+.03*Math.sin(t*.9)*amp));
+
+    const ey=1.2*blink*squint*(1-.86*sleepAmt);
+    for(const e of eyes){
+      e.g.position.x=e.bx+eyeX;e.g.position.y=e.by+eyeY;
+      e.e.scale.set(1+.15*sleepAmt,ey,.35);e.gl.material.opacity=1-.8*sleepAmt;
+    }
+    mEye.color.copy(ORANGE).lerp(DIM,sleepAmt*.55);
+    mBulb.color.copy(ORANGE).lerp(DIM,sleepAmt*.8).lerp(WHITE,flash);
+    bulb.scale.setScalar(1+.6*flash);
+    bulbGlow.scale.setScalar(.8+.7*flash);bulbGlow.material.opacity=1-.85*sleepAmt;
+    const beat=.5+.5*Math.sin(t*(mode==='sleep'?1.2:3.2));
+    heart.scale.set(1+.12*beat*amp,1+.12*beat*amp,.4);
+    mHeart.color.copy(ORANGE).lerp(DIM,.45*(1-beat)+.3*sleepAmt);
+
+    // the antenna lags behind head turns like a spring
+    const tz=clamp(-yawV*.06,-.5,.5)*amp,tx=clamp(pitchV*.06,-.4,.4)*amp+.25*sleepAmt;
+    spr.vz+=((tz-spr.z)*60-spr.vz*6)*dt;spr.z+=spr.vz*dt;
+    spr.vx+=((tx-spr.x)*60-spr.vx*6)*dt;spr.x+=spr.vx*dt;
+    ant.rotation.set(spr.x,0,spr.z);
+
+    for(const h of hands){
+      const s=h.s;let hx=s*1.02,hy=.8+Math.sin(t*2+s)*.05*amp-.18*sleepAmt,hz=.1,k=6;
+      if(act&&act.t>.12&&act.t<1){hx=s*.5;hy=.85;hz=1.05;k=14}
+      else if(act&&act.t>=1&&act.t<1.3){hx=s*.5+act.dir*.55;hy=1.3;hz=1;k=16}
+      if(wave&&s===1){hx=1.05+Math.sin(wave.t*14)*.12*amp;hy=2;hz=.35;k=10}
+      const f=damp(k,dt);
+      h.m.position.x+=(hx-h.m.position.x)*f;h.m.position.y+=(hy-h.m.position.y)*f;h.m.position.z+=(hz-h.m.position.z)*f;
+    }
+
+    const hgt=bot.position.y-.5,ss=clamp(1-hgt*.45,.45,1.15);
+    shadow.scale.set(ss,ss,1);shadow.material.opacity=clamp(1-hgt*.6,.25,1);
+
+    for(let i=flying.length-1;i>=0;i--){
+      const f=flying[i];f.life+=dt;
+      if(f.shrink){
+        f.p.scale.setScalar(Math.max(.001,1-f.life/.35));
+        if(f.life>.35){scene.remove(f.p);flying.splice(i,1)}
+        continue;
+      }
+      f.v.y-=9.8*dt;f.p.position.addScaledVector(f.v,dt);
+      f.p.rotation.x+=f.w.x*dt;f.p.rotation.y+=f.w.y*dt;f.p.rotation.z+=f.w.z*dt;
+      if(f.life>3||f.p.position.y<-4){scene.remove(f.p);flying.splice(i,1)}
+    }
+
+    if(mode==='sleep'&&!calm&&t>nextZ){nextZ=t+1.2;spawnZ()}
+    for(let i=zs.length-1;i>=0;i--){
+      const z=zs[i];z.life+=dt;const u=z.life/2.4;
+      z.s.position.y+=dt*.45;z.s.position.x+=dt*.18;
+      const sc=.22+.3*u;z.s.scale.set(sc,sc,1);
+      z.s.material.opacity=u<.2?u/.2:Math.max(0,1-(u-.2)/.8);
+      if(u>=1){scene.remove(z.s);z.s.material.dispose();zs.splice(i,1)}
+    }
+
+    if(sayKey&&t>sayUntil){bubble.classList.remove('on');sayKey=null}
+    if(bubble.classList.contains('on')){
+      headPivot.getWorldPosition(bp);bp.x+=.7;bp.y+=1.3;bp.project(cam);
+      const w=stage.clientWidth,h=stage.clientHeight,bw=bubble.offsetWidth,bh=bubble.offsetHeight;
+      const x=clamp((bp.x+1)/2*w,22,Math.max(22,w-bw+6)),y=Math.max((1-bp.y)/2*h,bh+10);
+      bubble.style.transform=`translate(${x-14}px,${y-10}px) translate(0,-100%)`;
+    }
+    renderer.render(scene,cam);
+  };
+
+  const io=new IntersectionObserver(es=>{
+    visible=es[0].isIntersecting;
+    if(visible&&!running){running=true;last=now();requestAnimationFrame(loop)}
+  });
+  io.observe(stage);
+  setTimeout(()=>{if(mode==='awake'&&!act){say('hi',2.2);if(!calm)wave={t:0}}},900);
+};
+
+try{if(!window.THREE)throw new Error('three.js did not load');start()}
+catch(e){stage.classList.add('off');console.warn(e)}
+}
+</script>
+</body>
+</html>
