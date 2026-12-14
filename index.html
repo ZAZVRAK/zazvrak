@@ -4,37 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Faqja e ZAZVRAK</title>
-<meta name="claude:search" content="A one-page shop website for ZAZVRAK with a friendly white 3D robot in the middle. The robot follows the mouse with its head and eyes, blinks, looks around when idle, falls asleep when the mouse leaves, and jumps to toss a black parcel with an orange ribbon when clicked. Black, white and orange, in Albanian and Macedonian, with a price list, three ordering steps and an order button that opens Instagram messages. Like an interactive mascot landing page.">
+<meta name="description" content="ZAZVRAK: dyqan online për shtëpinë dhe bukurinë. Porosit në Instagram, të vjen me postë.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;900&display=swap">
 <style>
 :root{color-scheme:dark;--k:#0d0d0d;--w:#fff;--o:#ff7a00;--g:#bdbdbd}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:76px}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-body{margin:0;background:var(--k);color:var(--w);font:16px/1.55 Rubik,system-ui,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--k);color:var(--w);font:16px/1.6 Montserrat,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.d3{font-family:"Arial Black",Montserrat,Arial,sans-serif;font-weight:900;--e:#b84a00;text-shadow:.01em .01em 0 var(--e),.02em .02em 0 var(--e),.03em .03em 0 var(--e),.04em .04em 0 var(--e),.05em .05em 0 var(--e),.06em .06em 0 var(--e),.07em .07em 0 var(--e),.09em .11em .12em rgba(0,0,0,.45)}
 html[data-lang=sq] [lang=mk],html[data-lang=mk] [lang=sq]{display:none}
 a{color:inherit}
 a:focus-visible,button:focus-visible,canvas:focus-visible{outline:3px solid var(--o);outline-offset:3px}
 
 .nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px 24px;padding:10px max(5vw,16px);background:var(--k);border-bottom:1px solid #262626}
-.logo{margin-inline-end:auto;font-weight:800;font-size:24px;line-height:1;text-decoration:none;padding:10px 0}
+.logo{margin-inline-end:auto;font-size:26px;line-height:1;text-decoration:none;padding:10px 0}
 .nav nav{display:flex;gap:20px}
 .nav nav a{text-decoration:none;font-weight:500;padding:12px 0}
 .nav nav a:hover{color:var(--o)}
-.lang{display:flex;border:2px solid var(--w);border-radius:999px;overflow:hidden}
+.lang{display:flex;border:2px solid var(--w);border-radius:8px;overflow:hidden}
 .lang button{font:inherit;font-weight:700;font-size:15px;background:none;color:var(--w);border:0;min-width:48px;min-height:40px;padding:0 12px;cursor:pointer}
 .lang button[aria-pressed=true]{background:var(--w);color:var(--k)}
 .lang button:focus-visible{outline-offset:-6px}
 @media (max-width:640px){.nav nav{display:none}}
 
 .hero{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:clamp(580px,88vh,880px);height:clamp(580px,calc(100svh - 64px),880px);padding:clamp(24px,4vw,44px) max(5vw,16px) clamp(24px,3vw,36px);background:radial-gradient(ellipse 60% 55% at 50% 58%,#2b2b2b,#0d0d0d);text-align:center;overflow:hidden}
-.hero h1{margin:0 auto;max-width:20ch;font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1.05}
+.hero h1{margin:0;font-size:clamp(52px,11vw,124px);line-height:1;letter-spacing:0}
+.sub{margin:10px auto 0;max-width:40ch;font-size:clamp(17px,2vw,21px);font-weight:500;color:#e6e6e6}
 .stage{position:relative;min-height:0}
 .stage canvas{display:block;width:100%;height:100%;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent;border-radius:24px}
 .stage canvas:focus-visible{outline-offset:-3px}
-.bubble{position:absolute;left:0;top:0;z-index:2;background:var(--w);color:var(--k);font-weight:700;font-size:16px;line-height:1.25;padding:10px 16px;border-radius:18px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+.bubble{position:absolute;left:0;top:0;z-index:2;background:var(--w);color:var(--k);font-weight:700;font-size:16px;line-height:1.25;padding:10px 16px;border-radius:10px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
 .bubble.on{opacity:1}
 .bubble::after{content:"";position:absolute;left:14px;bottom:-9px;border-style:solid;border-width:10px 10px 0 0;border-color:var(--w) transparent transparent transparent}
 .fallback{display:none;position:absolute;inset:0;margin:0;padding:16px;place-content:center;color:var(--g)}
@@ -44,22 +46,19 @@ a:focus-visible,button:focus-visible,canvas:focus-visible{outline:3px solid var(
 .hint{margin:0;color:var(--g);font-size:15px}
 .touch{display:none}
 @media (hover:none){.mouse{display:none}.touch{display:inline}}
-.cta{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 30px;border-radius:999px;background:var(--o);color:var(--k);font-weight:800;font-size:18px;text-decoration:none}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 30px;border-radius:8px;background:var(--o);color:var(--k);font-weight:700;font-size:18px;text-decoration:none}
 .cta:hover{background:#ff8f2e}
 .cta:focus-visible{outline-color:var(--w)}
 
 .band{padding:clamp(44px,7vw,88px) max(5vw,16px)}
 .in{max-width:1240px;margin:0 auto}
-h2{margin:0 0 28px;font-weight:800;font-size:clamp(32px,4.4vw,48px);line-height:1.05}
-.products{background:var(--w);color:var(--k)}
-.products a:focus-visible{outline-color:var(--k)}
-.list{list-style:none;margin:0;padding:0;border-top:3px solid var(--k)}
-.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 24px;padding:24px 0;border-bottom:1px solid #d9d9d9}
-.list h3{margin:0;font-size:clamp(20px,2.6vw,28px);line-height:1.15;font-weight:700}
-.list p{margin:6px 0 0;color:#4d4d4d}
-.price{background:var(--k);color:var(--o);font-weight:800;font-size:clamp(20px,2.8vw,30px);line-height:1;padding:12px 20px;border-radius:999px;white-space:nowrap}
-.ship{margin:22px 0 0;font-size:18px;font-weight:700}
-.ship b{background:var(--o);padding:2px 10px;border-radius:8px}
+h2{margin:0 0 28px;font-size:clamp(32px,4.4vw,48px);line-height:1.1}
+.about h2{--e:#9a9a9a}
+.order h2{--e:#8a3700}
+.about{background:var(--w);color:var(--k)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr)}
+.cols>div{border-top:3px solid var(--k);padding-top:24px}
+.about p{margin:0 0 14px;max-width:62ch;font-size:17px}
 
 .order{background:var(--o);color:var(--k)}
 .order a{text-decoration-thickness:2px;text-underline-offset:4px}
@@ -77,9 +76,9 @@ footer a{padding:12px 0}
 </head>
 <body>
 <header class="nav">
-  <a class="logo" href="#top">ZAZVRAK</a>
+  <a class="logo d3" href="#top">ZAZVRAK</a>
   <nav aria-label="Menu">
-    <a href="#produktet"><span lang="sq">Produktet</span><span lang="mk">Производи</span></a>
+    <a href="#rreth-nesh"><span lang="sq">Rreth nesh</span><span lang="mk">За нас</span></a>
     <a href="#porosit"><span lang="sq">Si të porosisësh</span><span lang="mk">Како да нарачаш</span></a>
   </nav>
   <div class="lang" role="group" aria-label="Gjuha / Јазик">
@@ -90,7 +89,10 @@ footer a{padding:12px 0}
 
 <main>
 <section class="hero" id="top">
-  <h1><span lang="sq">Porosit në DM, të vjen me postë.</span><span lang="mk">Нарачај преку DM, пратката стига по пошта.</span></h1>
+  <div>
+    <h1 class="d3">ZAZVRAK</h1>
+    <p class="sub"><span lang="sq">Porosit në DM, të vjen me postë.</span><span lang="mk">Нарачај преку DM, пратката стига по пошта.</span></p>
+  </div>
   <div class="stage" id="stage">
     <canvas id="bot" tabindex="0" role="button" aria-label="Roboti i ZAZVRAK / Роботот на ZAZVRAK"></canvas>
     <div class="bubble" id="bubble" aria-live="polite"></div>
@@ -102,33 +104,19 @@ footer a{padding:12px 0}
   </div>
 </section>
 
-<section class="products band" id="produktet">
-  <div class="in">
-    <h2><span lang="sq">Produktet</span><span lang="mk">Производи</span></h2>
-    <ul class="list">
-      <li>
-        <div><h3><span lang="sq">Fen flokësh profesional</span><span lang="mk">Професионален фен за коса</span></h3>
-        <p><span lang="sq">Than flokët shpejt.</span><span lang="mk">Брзо ја суши косата.</span></p></div>
-        <span class="price"><span lang="sq">999 den</span><span lang="mk">999 ден</span></span>
-      </li>
-      <li>
-        <div><h3><span lang="sq">Pasqyrë e gjatë me kornizë ari</span><span lang="mk">Високо огледало со златна рамка</span></h3>
-        <p>47 × 157 cm</p></div>
-        <span class="price"><span lang="sq">1000 den</span><span lang="mk">1000 ден</span></span>
-      </li>
-      <li>
-        <div><h3><span lang="sq">Furçë elektrike 2 në 1</span><span lang="mk">Електрична четка 2 во 1</span></h3>
-        <p><span lang="sq">Than dhe modelon flokët.</span><span lang="mk">Ја суши и обликува косата.</span></p></div>
-        <span class="price"><span lang="sq">399 den</span><span lang="mk">399 ден</span></span>
-      </li>
-    </ul>
-    <p class="ship"><span lang="sq">Posta: <b>150 den</b></span><span lang="mk">Пошта: <b>150 ден</b></span></p>
+<section class="about band" id="rreth-nesh">
+  <div class="in cols">
+    <div>
+      <h2 class="d3"><span lang="sq">Rreth ZAZVRAK</span><span lang="mk">За ZAZVRAK</span></h2>
+      <p><span lang="sq">ZAZVRAK është dyqan online me gjëra të dobishme për shtëpinë dhe bukurinë: nga fenët e flokëve te pasqyrat dhe furçat elektrike.</span><span lang="mk">ZAZVRAK е онлајн продавница со корисни работи за домот и за убавината: од фенови за коса до огледала и електрични четки.</span></p>
+      <p><span lang="sq">Porosia bëhet thjesht, me një mesazh në Instagram, dhe pakoja të vjen me postë.</span><span lang="mk">Нарачката е едноставна, со една порака на Instagram, а пратката ти стига по пошта.</span></p>
+    </div>
   </div>
 </section>
 
 <section class="order band" id="porosit">
   <div class="in">
-    <h2><span lang="sq">Si të porosisësh</span><span lang="mk">Како да нарачаш</span></h2>
+    <h2 class="d3"><span lang="sq">Si të porosisësh</span><span lang="mk">Како да нарачаш</span></h2>
     <ol class="steps">
       <li><a href="https://ig.me/m/zazvrak"><span lang="sq">Na shkruaj në DM në Instagram, @zazvrak.</span><span lang="mk">Пиши ни во DM на Instagram, @zazvrak.</span></a></li>
       <li><span lang="sq">Na trego çfarë do dhe ku ta dërgojmë.</span><span lang="mk">Кажи ни што сакаш и каде да го испратиме.</span></li>
@@ -139,7 +127,7 @@ footer a{padding:12px 0}
 </main>
 
 <footer>
-  <a class="logo" href="#top">ZAZVRAK</a>
+  <a class="logo d3" href="#top">ZAZVRAK</a>
   <a href="https://www.instagram.com/zazvrak/">Instagram @zazvrak</a>
   <span>© 2026</span>
   <a href="#top"><span lang="sq">Kthehu lart</span><span lang="mk">Назад на врвот</span></a>
@@ -205,7 +193,6 @@ const start=()=>{
   const glow=s=>{const sp=new T.Sprite(new T.SpriteMaterial({map:glowTex,blending:T.AdditiveBlending,depthWrite:false,transparent:true}));sp.scale.set(s,s,1);return sp};
   const put=(parent,obj,x,y,z)=>{obj.position.set(x,y,z);parent.add(obj);return obj};
 
-  // a box with rounded edges: push each vertex out from an inner box by radius r
   const rbox=(w,h,d,r,s)=>{
     const g=new T.BoxGeometry(w,h,d,s,s,s),p=g.attributes.position,n=g.attributes.normal;
     const hi=new T.Vector3(w/2-r,h/2-r,d/2-r),lo=hi.clone().negate(),v=new T.Vector3(),c=new T.Vector3();
@@ -215,7 +202,6 @@ const start=()=>{
     }
     return g;
   };
-  // a capsule that is a little narrower at the top
   const capsule=(r,h,taper)=>{
     const pts=[],N=18,y0=-h/2-r,y1=h/2+r;
     for(let i=0;i<=N;i++){const a=-Math.PI/2+i/N*Math.PI/2;pts.push(new T.Vector2(r*Math.cos(a),-h/2+r*Math.sin(a)))}
@@ -224,13 +210,11 @@ const start=()=>{
     return new T.LatheGeometry(pts,48);
   };
 
-  // stage
-  put(scene,new T.Mesh(new T.CylinderGeometry(1.6,1.72,.3,64),mOrange),0,-.15,0);
+  put(scene,new T.Mesh(new T.CylinderGeometry(1.6,1.72,.3,64),new T.MeshStandardMaterial({color:0xb84a00,roughness:.7})),0,-.15,0);
   const edge=put(scene,new T.Mesh(new T.TorusGeometry(1.6,.025,8,96),mWhite),0,0,0);edge.rotation.x=Math.PI/2;
   const shadow=put(scene,new T.Mesh(new T.PlaneGeometry(2.4,2.4),new T.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false})),0,.006,0);
   shadow.rotation.x=-Math.PI/2;
 
-  // robot
   const bot=put(scene,new T.Group(),0,.5,0);bot.rotation.order='YXZ';
   put(bot,new T.Mesh(capsule(.62,.3,.16),mWhite),0,.77,0);
   const badge=put(bot,new T.Mesh(new T.CylinderGeometry(.2,.2,.05,32),mBlack),0,.86,.55);badge.rotation.x=Math.PI/2;
@@ -255,7 +239,6 @@ const start=()=>{
   const handGeo=new T.SphereGeometry(.22,32,16);
   const hands=[-1,1].map(s=>({s,m:put(bot,new T.Mesh(handGeo,mWhite),s*1.02,.8,.1)}));
 
-  // parcel: black box, orange ribbon and bow
   const gBox=new T.BoxGeometry(.62,.46,.5),gR1=new T.BoxGeometry(.11,.475,.515),gR2=new T.BoxGeometry(.635,.475,.11);
   const gLoop=new T.TorusGeometry(.085,.03,10,24),gKnot=new T.SphereGeometry(.05,12,8);
   const makeParcel=()=>{
@@ -286,7 +269,7 @@ const start=()=>{
     say('box',1.8);
   };
   const spawnZ=()=>{
-    if(!zTex)zTex=tex(g=>{g.fillStyle='#fff';g.font='800 100px Rubik, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('z',64,64)});
+    if(!zTex)zTex=tex(g=>{g.fillStyle='#fff';g.font='900 100px Montserrat, Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('z',64,64)});
     const s=new T.Sprite(new T.SpriteMaterial({map:zTex,transparent:true,depthWrite:false,opacity:0}));
     headPivot.getWorldPosition(hp);s.position.set(hp.x+.55,hp.y+1.25,hp.z+.2);s.scale.set(.22,.22,1);
     scene.add(s);zs.push({s,life:0});
@@ -319,11 +302,9 @@ const start=()=>{
     requestAnimationFrame(loop);
     const t=now(),dt=Math.min(.05,t-last);last=t;
 
-    // fall asleep when the mouse leaves the page or nobody moves for a while
     if(mode==='awake'&&!act&&((away&&t-awayAt>.6)||t-lastMove>25)){mode='sleep';nextZ=t+.8}
     sleepAmt+=((mode==='sleep'?1:0)-sleepAmt)*damp(mode==='sleep'?2:8,dt);
 
-    // where to look: the pointer, or around the room when the pointer is still
     if(mode==='sleep')aim.set(0,1.4,2.8);
     else if(px!==null&&(calm||t-lastMove<3))pointerAim();
     else if(!calm){
@@ -344,7 +325,6 @@ const start=()=>{
     if(!calm&&mode==='awake'&&t>nextBlink){blinkAt=t;nextBlink=t+(Math.random()<.2?.28:2.2+Math.random()*3.3)}
     const bu=(t-blinkAt)/.14,blink=bu>=0&&bu<=1?1-.9*Math.sin(Math.PI*bu):1;
 
-    // click: crouch, jump, hold the parcel, toss it
     let J=0,sq=1,squint=1,flash=0;
     if(act){
       act.t+=dt;const a=act.t;
@@ -388,7 +368,6 @@ const start=()=>{
     heart.scale.set(1+.12*beat*amp,1+.12*beat*amp,.4);
     mHeart.color.copy(ORANGE).lerp(DIM,.45*(1-beat)+.3*sleepAmt);
 
-    // the antenna lags behind head turns like a spring
     const tz=clamp(-yawV*.06,-.5,.5)*amp,tx=clamp(pitchV*.06,-.4,.4)*amp+.25*sleepAmt;
     spr.vz+=((tz-spr.z)*60-spr.vz*6)*dt;spr.z+=spr.vz*dt;
     spr.vx+=((tx-spr.x)*60-spr.vx*6)*dt;spr.x+=spr.vx*dt;
