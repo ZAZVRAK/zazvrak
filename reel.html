@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZAZVRAK – Reel dhuratë</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0d0d0d;color:#fff;font:16px/1.5 Montserrat,"Segoe UI",Arial,sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px}
+h1{margin:0;font-size:20px;font-weight:700;text-align:center}
+#out{display:block;height:min(72vh,900px);aspect-ratio:9/16;max-width:92vw;border-radius:14px;box-shadow:0 0 0 1px #2a2a2a}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+button,.dl{font:inherit;font-weight:700;font-size:17px;min-height:50px;padding:0 24px;border-radius:8px;border:0;background:#ff7a00;color:#0d0d0d;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button:disabled{opacity:.55;cursor:default}
+.dl{background:#fff}
+.dl[hidden]{display:none}
+#msg{margin:0;color:#bdbdbd;text-align:center;max-width:44ch;min-height:1.5em}
+</style>
+</head>
+<body>
+<h1>Reel: roboti shpall dhuratën</h1>
+<canvas id="out" width="1080" height="1920"></canvas>
+<div class="row">
+  <button id="rec" type="button">Krijo videon (10 sekonda)</button>
+  <a id="dl" class="dl" hidden download="zazvrak-reel.mp4">Shkarko videon</a>
+</div>
+<p id="msg" aria-live="polite">Shtyp butonin, prit 10 sekonda, pastaj shkarko videon.</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if(!window.THREE){document.getElementById('msg').textContent='Roboti nuk u ngarkua. Rifresko faqen.';document.getElementById('rec').disabled=true}
+else{
+const W=1080,H=1920,DUR=10;
+const out=document.getElementById('out'),cx=out.getContext('2d');
+const recBtn=document.getElementById('rec'),dl=document.getElementById('dl'),msg=document.getElementById('msg');
+const T=THREE;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const easeBack=u=>1+2.70158*(u-1)**3+1.70158*(u-1)**2;
+const smooth=u=>{u=clamp(u,0,1);return u*u*(3-2*u)};
+const win=(t,a,b)=>t>=a&&t<b;
+
+const gl=document.createElement('canvas');gl.width=W;gl.height=H;
+const renderer=new T.WebGLRenderer({canvas:gl,antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(W,H,false);renderer.setClearColor(0x000000,0);
+const scene=new T.Scene();
+const cam=new T.PerspectiveCamera(32,W/H,.1,100);
+const focus=new T.Vector3(0,1.55,0);
+cam.position.copy(focus).addScaledVector(new T.Vector3(0,.6,9.8).normalize(),16.4);cam.lookAt(focus);
+
+const ORANGE=new T.Color(0xff7a00),WHITE=new T.Color(0xffffff);
+const mWhite=new T.MeshStandardMaterial({color:0xf5f5f5,roughness:.35});
+const mBlack=new T.MeshStandardMaterial({color:0x111111,roughness:.55});
+const mVisor=new T.MeshStandardMaterial({color:0x111111,roughness:.12,metalness:.35});
+const mOrange=new T.MeshStandardMaterial({color:0xff7a00,roughness:.45});
+const mEye=new T.MeshBasicMaterial({color:0xff7a00});
+const mBulb=new T.MeshBasicMaterial({color:0xff7a00});
+const mHeart=new T.MeshBasicMaterial({color:0xff7a00});
+scene.add(new T.HemisphereLight(0xffffff,0x5a2a00,.8));
+const key=new T.DirectionalLight(0xffffff,.9);key.position.set(3,6,5);scene.add(key);
+const rim=new T.DirectionalLight(0xffffff,.6);rim.position.set(-4,3,-5);scene.add(rim);
+
+const tex=draw=>{const c=document.createElement('canvas');c.width=c.height=128;draw(c.getContext('2d'));return new T.CanvasTexture(c)};
+const radial=stops=>tex(g=>{const r=g.createRadialGradient(64,64,0,64,64,64);for(const[o,col]of stops)r.addColorStop(o,col);g.fillStyle=r;g.fillRect(0,0,128,128)});
+const glowTex=radial([[0,'rgba(255,150,40,0.9)'],[.3,'rgba(255,122,0,0.35)'],[1,'rgba(255,122,0,0)']]);
+const shadowTex=radial([[0,'rgba(0,0,0,0.55)'],[.55,'rgba(0,0,0,0.25)'],[1,'rgba(0,0,0,0)']]);
+const glow=s=>{const sp=new T.Sprite(new T.SpriteMaterial({map:glowTex,blending:T.AdditiveBlending,depthWrite:false,transparent:true}));sp.scale.set(s,s,1);return sp};
+const put=(parent,obj,x,y,z)=>{obj.position.set(x,y,z);parent.add(obj);return obj};
+const rbox=(w,h,d,r,s)=>{
+  const g=new T.BoxGeometry(w,h,d,s,s,s),p=g.attributes.position,n=g.attributes.normal;
+  const hi=new T.Vector3(w/2-r,h/2-r,d/2-r),lo=hi.clone().negate(),v=new T.Vector3(),c=new T.Vector3();
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);c.copy(v).clamp(lo,hi);v.sub(c).normalize();n.setXYZ(i,v.x,v.y,v.z);v.multiplyScalar(r).add(c);p.setXYZ(i,v.x,v.y,v.z)}
+  return g;
+};
+const capsule=(r,h,taper)=>{
+  const pts=[],N=18,y0=-h/2-r,y1=h/2+r;
+  for(let i=0;i<=N;i++){const a=-Math.PI/2+i/N*Math.PI/2;pts.push(new T.Vector2(r*Math.cos(a),-h/2+r*Math.sin(a)))}
+  for(let i=1;i<=N;i++){const a=i/N*Math.PI/2;pts.push(new T.Vector2(r*Math.cos(a),h/2+r*Math.sin(a)))}
+  for(const p of pts)p.x*=1-taper*(p.y-y0)/(y1-y0);
+  return new T.LatheGeometry(pts,48);
+};
+
+put(scene,new T.Mesh(new T.CylinderGeometry(1.6,1.72,.3,64),new T.MeshStandardMaterial({color:0xb84a00,roughness:.7})),0,-.15,0);
+const edge=put(scene,new T.Mesh(new T.TorusGeometry(1.6,.025,8,96),mWhite),0,0,0);edge.rotation.x=Math.PI/2;
+const shadow=put(scene,new T.Mesh(new T.PlaneGeometry(2.4,2.4),new T.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false})),0,.006,0);shadow.rotation.x=-Math.PI/2;
+
+const bot=put(scene,new T.Group(),0,.5,0);bot.rotation.order='YXZ';
+put(bot,new T.Mesh(capsule(.62,.3,.16),mWhite),0,.77,0);
+const badge=put(bot,new T.Mesh(new T.CylinderGeometry(.2,.2,.05,32),mBlack),0,.86,.55);badge.rotation.x=Math.PI/2;
+const heart=put(bot,new T.Mesh(new T.SphereGeometry(.09,24,12),mHeart),0,.86,.578);
+put(bot,new T.Mesh(new T.CylinderGeometry(.2,.26,.2,24),mBlack),0,1.58,0);
+const headPivot=put(bot,new T.Group(),0,1.64,0);
+const head=put(headPivot,new T.Group(),0,0,0);head.rotation.order='YXZ';
+put(head,new T.Mesh(rbox(1.6,1.1,1.15,.32,14),mWhite),0,.55,0);
+put(head,new T.Mesh(rbox(1.28,.68,.16,.07,10),mVisor),0,.55,.545);
+for(const s of[-1,1]){const ear=put(head,new T.Mesh(new T.CylinderGeometry(.2,.2,.14,32),mOrange),s*.83,.55,0);ear.rotation.z=Math.PI/2}
+const eyeGeo=new T.SphereGeometry(.12,24,16);
+const eyes=[-1,1].map(s=>{const g=put(head,new T.Group(),s*.27,.58,.63);return{g,e:put(g,new T.Mesh(eyeGeo,mEye),0,0,0),bx:s*.27,by:.58,gl:put(g,glow(.7),0,0,.03)}});
+const ant=put(head,new T.Group(),0,1.1,0);
+put(ant,new T.Mesh(new T.CylinderGeometry(.08,.1,.06,20),mBlack),0,.02,0);
+put(ant,new T.Mesh(new T.CylinderGeometry(.025,.025,.42,12),mBlack),0,.24,0);
+const bulb=put(ant,new T.Mesh(new T.SphereGeometry(.11,24,16),mBulb),0,.5,0);
+const bulbGlow=put(ant,glow(.8),0,.5,0);
+put(head,new T.PointLight(0xff7a00,.7,2.6),0,.58,1.1);
+const handGeo=new T.SphereGeometry(.22,32,16);
+const hands=[-1,1].map(s=>({s,m:put(bot,new T.Mesh(handGeo,mWhite),s*1.02,.8,.1)}));
+
+const parcel=new T.Group();
+parcel.add(new T.Mesh(new T.BoxGeometry(.62,.46,.5),mBlack),new T.Mesh(new T.BoxGeometry(.11,.475,.515),mOrange),new T.Mesh(new T.BoxGeometry(.635,.475,.11),mOrange));
+for(const s of[-1,1]){const l=put(parcel,new T.Mesh(new T.TorusGeometry(.085,.03,10,24),mOrange),s*.085,.3,0);l.rotation.z=-s*.5}
+put(parcel,new T.Mesh(new T.SphereGeometry(.05,12,8),mOrange),0,.25,0);
+scene.add(parcel);
+
+const TOSS=5.5,P0=new T.Vector3(),V0=new T.Vector3(4.6,6.4,-2.2);
+const bp=new T.Vector3(),hp=new T.Vector3();
+const trail=[];
+
+function pose(t){
+  let J=0,sq=1;
+  if(win(t,5.0,5.15)){const u=(t-5)/.15;J=-.12*Math.sin(u*Math.PI/2);sq=1-.12*u}
+  else if(win(t,5.15,5.85)){const u=(t-5.15)/.7;J=2.2*u*(1-u)-.12*(1-u)**2;sq=1+.07*Math.sin(Math.PI*u)}
+  else if(win(t,5.85,6.05)){const u=(t-5.85)/.2;J=-.09*Math.sin(Math.PI*u);sq=1-.1*Math.sin(Math.PI*u)}
+  bot.position.y=.5+Math.sin(t*1.7)*.06+J;
+  const sx=1/Math.sqrt(sq);bot.scale.set(sx,sq,sx);
+
+  let yaw=Math.sin(t*.9)*.12,pitch=-.05;
+  if(win(t,2.6,5.0)){yaw=0;pitch=.32}
+  if(t>=TOSS&&t<7.4){const u=smooth((t-TOSS)/.5);yaw=.55*u;pitch=-.3*u}
+  if(t>=7.4){const u=smooth((t-7.4)/.4);yaw=.55*(1-u)+Math.sin(t*.9)*.1*u;pitch=-.3*(1-u)-.05*u}
+  bot.rotation.set(pitch*.08,yaw*.3,-yaw*.07);
+  head.rotation.set(pitch*.85,yaw*.7,0);
+
+  let ey=1.2;
+  for(const b of[1.6,4.3,8.9]){const u=(t-b)/.14;if(u>=0&&u<=1)ey*=1-.9*Math.sin(Math.PI*u)}
+  if(win(t,5.4,8))ey*=.45;
+  for(const e of eyes){e.g.position.x=e.bx+yaw*.06;e.e.scale.set(1,ey,.35)}
+
+  const flash=win(t,5.4,6)?(Math.floor((t-5.4)/.1)%2===0?1:.15):0;
+  mBulb.color.copy(ORANGE).lerp(WHITE,flash);bulb.scale.setScalar(1+.6*flash);bulbGlow.scale.setScalar(.8+.7*flash);
+  const wob=t>5.85?Math.exp(-(t-5.85)*3)*Math.sin((t-5.85)*18)*.35:0;
+  ant.rotation.set(wob,0,Math.sin(t*2.1)*.05);
+  const beat=.5+.5*Math.sin(t*3.2);heart.scale.set(1+.12*beat,1+.12*beat,.4);
+
+  for(const h of hands){
+    const s=h.s;let x=s*1.02,y=.8+Math.sin(t*2+s)*.05,z=.1;
+    const hold=win(t,2.6,TOSS);
+    if(hold){const u=smooth((t-2.6)/.3);x=s*(1.02-.52*u);y=.8+.05*u;z=.1+.95*u}
+    if(win(t,TOSS,5.9)){const u=smooth((t-TOSS)/.2);x=s*.5+.55*u;y=.85+.6*u;z=1}
+    if(s===1&&(win(t,.3,2.3)||win(t,8.1,9.9))){x=1.05+Math.sin(t*14)*.12;y=2;z=.35}
+    h.m.position.set(x,y,z);
+  }
+
+  if(t<2.6){parcel.visible=false}
+  else if(t<TOSS){
+    parcel.visible=true;
+    const u=clamp((t-2.75)/.3,0,1),s=Math.max(.001,u<1?easeBack(u):1);
+    bot.updateMatrixWorld(true);
+    parcel.position.set(0,.85,1.05);bot.localToWorld(parcel.position);
+    parcel.quaternion.copy(bot.quaternion);parcel.rotateY(Math.sin(t*3)*.15);
+    parcel.scale.set(s,s,s);P0.copy(parcel.position);
+  } else {
+    const d=t-TOSS;
+    parcel.position.set(P0.x+V0.x*d,P0.y+V0.y*d-4.9*d*d,P0.z+V0.z*d);
+    parcel.rotation.set(d*5,d*4,-d*6);
+    const s=Math.max(.001,1-d*.25);parcel.scale.set(s,s,s);
+    parcel.visible=d<2.2;
+  }
+  const hgt=bot.position.y-.5,ss=clamp(1-hgt*.45,.45,1.15);
+  shadow.scale.set(ss,ss,1);shadow.material.opacity=clamp(1-hgt*.6,.25,1);
+}
+
+const toScreen=v=>{const p=v.clone().project(cam);return{x:(p.x+1)/2*W,y:(1-p.y)/2*H}};
+const FONT3D='900 150px "Arial Black", Montserrat, Arial, sans-serif';
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function text3d(s,x,y,size,depth){
+  cx.font=FONT3D.replace('150',size);cx.textAlign='center';cx.textBaseline='middle';
+  cx.fillStyle='#b84a00';for(let i=depth;i>=1;i--)cx.fillText(s,x+i,y+i);
+  cx.fillStyle='#fff';cx.fillText(s,x,y);
+}
+const bubbles=[
+  [.4,2.5,'Kam një dhuratë!','Имам подарок!'],
+  [2.8,5.0,'Batanija që ndriçon!','Ќебе што свети!'],
+  [6.1,8.0,'Mund të jetë e jotja!','Може да биде твое!'],
+  [8.2,10,'Merr pjesë tani!','Учествувај сега!']
+];
+function bubble(t){
+  const b=bubbles.find(b=>win(t,b[0],b[1]));if(!b)return;
+  const a=Math.min(1,(t-b[0])/.15,(b[1]-t)/.15);
+  headPivot.getWorldPosition(bp);bp.y+=1.35;bp.x+=.75;const p=toScreen(bp);
+  cx.save();cx.globalAlpha=a;
+  cx.font='700 46px Montserrat, "Segoe UI", Arial, sans-serif';const w1=cx.measureText(b[2]).width;
+  cx.font='700 32px Montserrat, "Segoe UI", Arial, sans-serif';const w2=cx.measureText(b[3]).width;
+  const w=Math.max(w1,w2)+56,h=126,x=clamp(p.x-20,30,W-w-30),y=p.y-h;
+  cx.fillStyle='#fff';rr(x,y,w,h,22);cx.fill();
+  cx.beginPath();cx.moveTo(x+26,y+h-2);cx.lineTo(x+70,y+h-2);cx.lineTo(x+20,y+h+38);cx.closePath();cx.fill();
+  cx.textAlign='left';cx.textBaseline='alphabetic';
+  cx.fillStyle='#0d0d0d';cx.font='700 46px Montserrat, "Segoe UI", Arial, sans-serif';cx.fillText(b[2],x+28,y+60);
+  cx.fillStyle='#555';cx.font='700 32px Montserrat, "Segoe UI", Arial, sans-serif';cx.fillText(b[3],x+28,y+104);
+  cx.restore();
+}
+
+function frame(t){
+  pose(t);
+  renderer.render(scene,cam);
+  const g=cx.createRadialGradient(W/2,H*.56,40,W/2,H*.56,H*.62);g.addColorStop(0,'#2e2e2e');g.addColorStop(1,'#0d0d0d');
+  cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  const o=cx.createRadialGradient(W/2,H*.7,10,W/2,H*.7,520);o.addColorStop(0,'rgba(255,122,0,.22)');o.addColorStop(1,'rgba(255,122,0,0)');
+  cx.fillStyle=o;cx.fillRect(0,0,W,H);
+  if(t>=TOSS&&t<TOSS+1.6){
+    const p=toScreen(parcel.position);trail.push({x:p.x,y:p.y,t});
+  }
+  while(trail.length&&t-trail[0].t>.35)trail.shift();
+  if(t<TOSS)trail.length=0;
+  for(const q of trail){const a=1-(t-q.t)/.35;cx.fillStyle=`rgba(255,122,0,${(.5*a).toFixed(3)})`;cx.beginPath();cx.arc(q.x,q.y,26*a+4,0,Math.PI*2);cx.fill()}
+  cx.drawImage(gl,0,0);
+  if(t>5.7){const d=t-5.7;for(let i=0;i<70;i++){const r1=Math.sin(i*12.9898)*43758.5453%1,r2=Math.sin(i*78.233)*12345.678%1,x=(Math.abs(r1)*W+Math.sin(d*2+i)*40)%W,y=-40+(d*(260+Math.abs(r2)*260)+Math.abs(r2)*600)%(H+80);cx.save();cx.translate(x,y);cx.rotate(d*4+i);cx.fillStyle=i%3?'#ff7a00':'#ffffff';cx.globalAlpha=Math.min(1,d*2);cx.fillRect(-9,-5,18,10);cx.restore()}}
+  const ti=smooth(t/.5);
+  cx.save();cx.globalAlpha=ti;
+  text3d('ZAZVRAK',W/2,225-30*(1-ti),150,15);
+  cx.textAlign='center';cx.textBaseline='middle';
+  cx.fillStyle='#fff';cx.font='700 46px Montserrat, "Segoe UI", Arial, sans-serif';cx.fillText('DHURATË · ПОДАРОК',W/2,345);
+  cx.fillStyle='#bdbdbd';cx.font='500 33px Montserrat, "Segoe UI", Arial, sans-serif';cx.fillText('Fito batanijen që ndriçon · Освој ќебе што свети',W/2,398);
+  cx.restore();
+  bubble(t);
+  const ci=smooth((t-.8)/.5),pulse=t>8?1+.03*Math.sin((t-8)*8):1;
+  cx.save();cx.globalAlpha=ci;cx.translate(W/2,1605);cx.scale(pulse,pulse);
+  cx.fillStyle='#ff7a00';rr(-330,-55,660,110,16);cx.fill();
+  cx.fillStyle='#0d0d0d';cx.textAlign='center';cx.textBaseline='middle';cx.font='700 52px Montserrat, "Segoe UI", Arial, sans-serif';cx.fillText('Ndiq @zazvrak',0,2);
+  cx.restore();
+  cx.save();cx.globalAlpha=ci;cx.textAlign='center';cx.textBaseline='middle';
+  cx.fillStyle='#fff';cx.font='500 38px Montserrat, "Segoe UI", Arial, sans-serif';cx.fillText('Pëlqe · Shëno 2 shokë në koment',W/2,1700);
+  cx.fillStyle='#bdbdbd';cx.font='500 36px Montserrat, "Segoe UI", Arial, sans-serif';cx.fillText('Следи · Лајкни · Означи 2 другари',W/2,1762);
+  cx.restore();
+}
+
+let t0=performance.now(),recording=null;
+function loop(){
+  const t=((performance.now()-t0)/1000)%DUR;
+  frame(recording?Math.min((performance.now()-t0)/1000,DUR-.001):t);
+  requestAnimationFrame(loop);
+}
+document.fonts.ready.then(()=>{t0=performance.now();requestAnimationFrame(loop)});
+
+const types=['video/mp4;codecs=avc1.42E01F','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+recBtn.addEventListener('click',()=>{
+  if(!window.MediaRecorder||!out.captureStream){msg.textContent='Ky shfletues nuk mund të krijojë video. Provo me Chrome.';return}
+  const type=types.find(x=>MediaRecorder.isTypeSupported(x))||'';
+  const stream=out.captureStream(30);
+  const mr=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:8e6}:{videoBitsPerSecond:8e6});
+  const parts=[];
+  mr.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+  mr.onstop=()=>{
+    const mt=mr.mimeType||type||'video/webm',ext=mt.includes('mp4')?'mp4':'webm';
+    const blob=new Blob(parts,{type:mt});
+    if(dl.href)URL.revokeObjectURL(dl.href);
+    dl.href=URL.createObjectURL(blob);dl.download='zazvrak-reel.'+ext;dl.hidden=false;
+    recBtn.disabled=false;recording=null;t0=performance.now();
+    msg.textContent=ext==='mp4'?'Gati! Shtyp “Shkarko videon”.':'Gati, por si WEBM. Për Instagram provo me Chrome të ri që të dalë MP4.';
+  };
+  dl.hidden=true;recBtn.disabled=true;msg.textContent='Po krijohet videoja… prit 10 sekonda.';
+  t0=performance.now();recording=mr;mr.start(250);
+  setTimeout(()=>mr.stop(),DUR*1000+150);
+});
+}
+</script>
+</body>
+</html>
