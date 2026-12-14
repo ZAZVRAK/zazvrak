@@ -48,8 +48,8 @@ const renderer=new T.WebGLRenderer({canvas:gl,antialias:true,alpha:true,preserve
 renderer.setPixelRatio(1);renderer.setSize(W,H,false);renderer.setClearColor(0x000000,0);
 const scene=new T.Scene();
 const cam=new T.PerspectiveCamera(32,W/H,.1,100);
-const focus=new T.Vector3(0,2.25,0);
-cam.position.copy(focus).addScaledVector(new T.Vector3(0,.6,9.8).normalize(),16.4);cam.lookAt(focus);
+const focus=new T.Vector3(0,2.25,0);const focus=new T.Vector3(0,1.55,0);
+lize(),16.4);cam.lookAt(focus);
 
 const ORANGE=new T.Color(0xff7a00),WHITE=new T.Color(0xffffff);
 const mWhite=new T.MeshStandardMaterial({color:0xf5f5f5,roughness:.35});
@@ -218,21 +218,21 @@ function frame(t){
   cx.drawImage(gl,0,0);
   const ti=smooth(t/.5);
   cx.save();cx.globalAlpha=ti;
-  text3d('ZAZVRAK',W/2,250-30*(1-ti),150,15);
+  text3d('ZAZVRAK',W/2,225-30*(1-ti),150,15);
   cx.textAlign='center';cx.textBaseline='middle';
-  cx.fillStyle='#fff';cx.font='700 46px Montserrat, "Segoe UI", Arial, sans-serif';cx.fillText('Porosia jote po niset!',W/2,380);
-  cx.fillStyle='#bdbdbd';cx.font='500 38px Montserrat, "Segoe UI", Arial, sans-serif';cx.fillText('Твојата нарачка тргнува!',W/2,436);
+  cx.fillStyle='#fff';cx.font='700 46px Montserrat, "Segoe UI", Arial, sans-serif';cx.fillText('Porosia jote po niset!',W/2,345);
+  cx.fillStyle='#bdbdbd';cx.font='500 38px Montserrat, "Segoe UI", Arial, sans-serif';cx.fillText('Твојата нарачка тргнува!',W/2,398);
   cx.restore();
   bubble(t);
   const ci=smooth((t-.8)/.5),pulse=t>8?1+.03*Math.sin((t-8)*8):1;
-  cx.save();cx.globalAlpha=ci;cx.translate(W/2,1570);cx.scale(pulse,pulse);
+  cx.save();cx.globalAlpha=ci;cx.translate(W/2,1605);cx.scale(pulse,pulse);
   cx.fillStyle='#ff7a00';rr(-330,-55,660,110,16);cx.fill();
   cx.fillStyle='#0d0d0d';cx.textAlign='center';cx.textBaseline='middle';cx.font='700 52px Montserrat, "Segoe UI", Arial, sans-serif';cx.fillText('Porosit në DM',0,2);
   cx.restore();
   cx.save();cx.globalAlpha=ci;cx.textAlign='center';cx.textBaseline='middle';
-  cx.fillStyle='#fff';cx.font='500 38px Montserrat, "Segoe UI", Arial, sans-serif';cx.fillText('Нарачај преку DM',W/2,1668);
-  cx.fillStyle='#ff7a00';cx.font='700 38px Montserrat, "Segoe UI", Arial, sans-serif';cx.fillText('Posta 150 den  ·  Пошта 150 ден',W/2,1726);
-  cx.fillStyle='#bdbdbd';cx.font='500 36px Montserrat, "Segoe UI", Arial, sans-serif';cx.fillText('@zazvrak',W/2,1784);
+  cx.fillStyle='#fff';cx.font='500 38px Montserrat, "Segoe UI", Arial, sans-serif';cx.fillText('Нарачај преку DM',W/2,1700);
+  cx.fillStyle='#ff7a00';cx.font='700 38px Montserrat, "Segoe UI", Arial, sans-serif';cx.fillText('Posta 150 den  ·  Пошта 150 ден',W/2,1754);
+  cx.fillStyle='#bdbdbd';cx.font='500 36px Montserrat, "Segoe UI", Arial, sans-serif';cx.fillText('@zazvrak',W/2,1806);
   cx.restore();
 }
 
