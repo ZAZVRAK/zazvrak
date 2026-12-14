@@ -48,8 +48,8 @@ const renderer=new T.WebGLRenderer({canvas:gl,antialias:true,alpha:true,preserve
 renderer.setPixelRatio(1);renderer.setSize(W,H,false);renderer.setClearColor(0x000000,0);
 const scene=new T.Scene();
 const cam=new T.PerspectiveCamera(32,W/H,.1,100);
-const focus=new T.Vector3(0,2.25,0);const focus=new T.Vector3(0,1.55,0);
-lize(),16.4);cam.lookAt(focus);
+const focus=new T.Vector3(0,1.55,0);
+cam.position.copy(focus).addScaledVector(new T.Vector3(0,.6,9.8).normalize(),16.4);cam.lookAt(focus);
 
 const ORANGE=new T.Color(0xff7a00),WHITE=new T.Color(0xffffff);
 const mWhite=new T.MeshStandardMaterial({color:0xf5f5f5,roughness:.35});
